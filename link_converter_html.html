@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pastel Link Converter</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: linear-gradient(135deg, #d9f3f0 0%, #dff4ff 50%, #e9f7ff 100%);
+        color: #234;
+      }
+      .page {
+        min-height: 100vh;
+        padding: 40px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .container { width: 100%; max-width: 1180px; }
+      .header { text-align: center; margin-bottom: 28px; }
+      .header h1 { margin: 0; font-size: 40px; color: #1f4d67; }
+      .header p { margin-top: 12px; font-size: 16px; color: #4c7182; }
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 230px 1fr;
+        gap: 24px;
+        align-items: center;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-radius: 32px;
+        padding: 24px;
+        box-shadow: 0 16px 40px rgba(64, 123, 145, 0.14);
+        backdrop-filter: blur(10px);
+      }
+      .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        gap: 10px;
+      }
+      .card h2 { margin: 0; font-size: 20px; }
+      .badge {
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      .badge.input { background: #dff3ff; color: #246b94; }
+      .badge.output { background: #dffaf0; color: #247752; }
+      textarea {
+        width: 100%;
+        min-height: 270px;
+        resize: vertical;
+        border: 1px solid #bfe8ef;
+        border-radius: 26px;
+        padding: 16px;
+        font-size: 14px;
+        line-height: 1.6;
+        outline: none;
+        background: rgba(242, 251, 255, 0.9);
+        color: #1f3340;
+      }
+      textarea:focus {
+        border-color: #78c6d9;
+        box-shadow: 0 0 0 4px rgba(120, 198, 217, 0.22);
+      }
+      .readonly { background: rgba(242, 255, 250, 0.95); }
+      .middle { display: flex; justify-content: center; }
+      .middle-box {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid rgba(255, 255, 255, 0.76);
+        border-radius: 38px;
+        padding: 28px 18px;
+        box-shadow: 0 18px 44px rgba(64, 123, 145, 0.16);
+        text-align: center;
+      }
+      .icon {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 18px;
+        border-radius: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        background: linear-gradient(135deg, #87dff1, #9ce7c9);
+        box-shadow: 0 10px 24px rgba(70, 171, 185, 0.25);
+      }
+      .button {
+        border: none;
+        border-radius: 18px;
+        padding: 14px 20px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+      .button:hover { transform: translateY(-1px); }
+      .button:active { transform: translateY(1px); }
+      .button.convert {
+        width: 100%;
+        color: white;
+        background: linear-gradient(135deg, #58bfe0, #63d0ab);
+        box-shadow: 0 10px 22px rgba(75, 181, 190, 0.28);
+      }
+      .button.copy {
+        color: #294b5d;
+        background: white;
+        border: 1px solid #d6e8f1;
+      }
+      .button.open {
+        color: white;
+        background: linear-gradient(135deg, #76c6ff, #59c9d2);
+      }
+      .hint {
+        margin-top: 14px;
+        font-size: 12px;
+        line-height: 1.6;
+        color: #648090;
+      }
+      .info-box {
+        margin-top: 14px;
+        background: rgba(245, 249, 251, 0.95);
+        border-radius: 20px;
+        padding: 14px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #4e6877;
+        word-break: break-word;
+      }
+      .footer {
+        margin-top: 22px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-radius: 28px;
+        padding: 16px 18px;
+        box-shadow: 0 12px 28px rgba(64, 123, 145, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .message { font-size: 14px; color: #335465; }
+      .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+      @media (max-width: 980px) {
+        .layout { grid-template-columns: 1fr; }
+        .middle-box { max-width: 340px; margin: 0 auto; }
+        .footer { flex-direction: column; align-items: stretch; }
+        .actions .button { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="container">
+        <div class="header">
+          <h1>Pastel Link Converter</h1>
+          <p>Nhập một hoặc nhiều link, mỗi dòng một link, rồi nhấn convert để tạo danh sách link mới ở bên phải.</p>
+        </div>
+
+        <div class="layout">
+          <div class="card">
+            <div class="card-top">
+              <h2>Link gốc</h2>
+              <span class="badge input">Input</span>
+            </div>
+            <textarea id="inputLink" placeholder="Dán một hoặc nhiều link, mỗi dòng một link">https://chatgpt.com/checkout/openai_llc/cs_live_a1QuKgIe0Ly7KupHxHF9tpDCXG2AuAqG5vbLd5SurMQNccPOfEq5HNSf33
+https://chatgpt.com/checkout/openai_llc/cs_live_b2ExampleToken1234567890ABCDEF</textarea>
+            <div class="info-box">
+              <div><strong>Prefix nhận diện:</strong> <span id="sourcePrefix"></span></div>
+              <div style="margin-top: 8px;"><strong>Token phát hiện:</strong> <span id="detectedToken">Chưa có</span></div>
+            </div>
+          </div>
+
+          <div class="middle">
+            <div class="middle-box">
+              <div class="icon">✨</div>
+              <button class="button convert" id="convertBtn" type="button">Convert Link</button>
+              <div class="hint">Hệ thống sẽ tự động lấy phần <strong>cs_...</strong> từ từng link và ghép thành các link mới tương ứng.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <h2>Link sau khi convert</h2>
+              <span class="badge output">Output</span>
+            </div>
+            <textarea id="outputLink" class="readonly" placeholder="Các link kết quả sẽ hiển thị ở đây, mỗi dòng một link" readonly></textarea>
+            <div class="info-box">
+              <div><strong>Prefix mới:</strong> <span id="targetPrefix"></span></div>
+              <div style="margin-top: 8px;"><strong>Suffix cố định:</strong> <span id="fixedSuffix"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer">
+          <div class="message" id="message">Sẵn sàng convert link theo đúng cấu trúc bạn yêu cầu.</div>
+          <div class="actions">
+            <button class="button copy" id="copyBtn" type="button">Copy kết quả</button>
+            <button class="button open" id="openBtn" type="button">Mở link đầu tiên</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const SAMPLE_SUFFIX = "#fidnandhYHdWcXxpYCc%2FJ2FgY2RwaXEnKSdpamZkaWAnPydgaycpJ3ZwZ3Zmd2x1cWxqa1BrbHRwYGtgdnZAa2RnaWBhJz9jZGl2YCknZHVsTmB8Jz8ndW5aaWxzYFowNE1Kd1ZyRjNtNGt9QmpMNmlRRGJXb1xTd38xYVA2Y1NKZGd8RmZOVzZ1Z0BPYnBGU0RpdEZ9YX1GUHNqV200XVJyV2RmU2xqc1A2bklOc3Vub20yTHRuUjU1bF1Udm9qNmsnKSdjd2poVmB3c2B3Jz9xd3BgKSdnZGZuYW5qcGthRmppancnPycmY2NjY2NjJyknaWR8anBxUXx1YCc%2FJ3Zsa2JpYFpscWBoJyknYGtkZ2lgVWlkZmBtamlhYHd2Jz9xd3BgeCUl";
+      const SOURCE_PREFIX = "https://chatgpt.com/checkout/openai_llc/";
+      const TARGET_PREFIX = "https://pay.openai.com/c/pay/";
+
+      const inputLink = document.getElementById("inputLink");
+      const outputLink = document.getElementById("outputLink");
+      const message = document.getElementById("message");
+      const detectedToken = document.getElementById("detectedToken");
+      const convertBtn = document.getElementById("convertBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const openBtn = document.getElementById("openBtn");
+
+      document.getElementById("sourcePrefix").textContent = SOURCE_PREFIX;
+      document.getElementById("targetPrefix").textContent = TARGET_PREFIX;
+      document.getElementById("fixedSuffix").textContent = SAMPLE_SUFFIX;
+
+      function extractToken(value) {
+        if (!value) return "";
+
+        const trimmed = value.trim();
+        if (!trimmed) return "";
+
+        if (trimmed.startsWith("cs_")) {
+          return trimmed.split(/[?#\s]/)[0];
+        }
+
+        const match = trimmed.match(/cs_[A-Za-z0-9_]+/);
+        return match ? match[0] : "";
+      }
+
+      function getInputLines() {
+        return inputLink.value
+          .split(/\r?\n/)
+          .map(function(line) { return line.trim(); })
+          .filter(function(line) { return line.length > 0; });
+      }
+
+      function updateDetectedToken() {
+        const lines = getInputLines();
+        const tokens = lines
+          .map(function(line) { return extractToken(line); })
+          .filter(function(token) { return token.length > 0; });
+
+        if (!lines.length) {
+          detectedToken.textContent = "Chưa có";
+          return;
+        }
+
+        if (!tokens.length) {
+          detectedToken.textContent = "Không phát hiện token hợp lệ";
+          return;
+        }
+
+        detectedToken.textContent = tokens.length + " token: " + tokens.join(", ");
+      }
+
+      function convertLinks() {
+        const lines = getInputLines();
+
+        if (!lines.length) {
+          outputLink.value = "";
+          message.textContent = "Vui lòng nhập ít nhất một link để convert.";
+          updateDetectedToken();
+          return;
+        }
+
+        const results = [];
+        let invalidCount = 0;
+
+        for (let i = 0; i < lines.length; i++) {
+          const token = extractToken(lines[i]);
+          if (!token) {
+            invalidCount += 1;
+            continue;
+          }
+          results.push(TARGET_PREFIX + token + SAMPLE_SUFFIX);
+        }
+
+        outputLink.value = results.join("\n");
+        updateDetectedToken();
+
+        if (!results.length) {
+          message.textContent = "Không tìm thấy token cs_ hợp lệ trong các dòng đã nhập.";
+          return;
+        }
+
+        if (invalidCount > 0) {
+          message.textContent = "Đã convert " + results.length + " link. Bỏ qua " + invalidCount + " dòng không hợp lệ.";
+          return;
+        }
+
+        message.textContent = "Đã convert thành công " + results.length + " link.";
+      }
+
+      async function copyResult() {
+        if (!outputLink.value.trim()) {
+          message.textContent = "Chưa có link kết quả để copy.";
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(outputLink.value);
+          message.textContent = "Đã copy toàn bộ link kết quả.";
+        } catch (error) {
+          outputLink.focus();
+          outputLink.select();
+          try {
+            document.execCommand("copy");
+            message.textContent = "Đã copy toàn bộ link kết quả.";
+          } catch (e) {
+            message.textContent = "Không thể copy tự động. Hãy bôi đen và copy thủ công.";
+          }
+        }
+      }
+
+      function openFirstResult() {
+        const firstLine = outputLink.value
+          .split(/\r?\n/)
+          .map(function(line) { return line.trim(); })
+          .find(function(line) { return line.length > 0; });
+
+        if (!firstLine) {
+          message.textContent = "Chưa có link kết quả để mở.";
+          return;
+        }
+
+        window.open(firstLine, "_blank");
+      }
+
+      inputLink.addEventListener("input", updateDetectedToken);
+      convertBtn.addEventListener("click", convertLinks);
+      copyBtn.addEventListener("click", copyResult);
+      openBtn.addEventListener("click", openFirstResult);
+
+      updateDetectedToken();
+    </script>
+  </body>
+</html>
